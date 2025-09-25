@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>🎵 Dynamic Playlist Player</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(270deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+  background-size: 800% 800%;
+  animation: gradientAnimation 15s ease infinite;
+  font-family: sans-serif;
+}
+@keyframes gradientAnimation {
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+h2 { color:white; text-shadow:1px 1px 5px #000; margin-bottom:20px; }
+audio { width:80%; max-width:600px; border-radius:10px; outline:none; display:none; }
+button {
+  margin-top:20px; padding:12px 24px; border:none; border-radius:5px;
+  background-color:#ff9a9e; color:white; font-size:18px; cursor:pointer;
+  box-shadow:1px 1px 5px #000;
+}
+button:hover { background-color:#fad0c4; }
+</style>
+</head>
+<body>
+
+<h2>🎵 Playlist Player</h2>
+<button id="startBtn">နားထောင်ရန်</button>
+<audio id="player" controls></audio>
+<button id="nextBtn">Next Song</button>
+
+<script>
+// Parse playlist from URL query param
+let params = new URLSearchParams(window.location.search);
+let playlistParam = params.get("playlist") || "";
+let playlist = playlistParam.split(",").map(decodeURIComponent);
+let currentIndex = parseInt(params.get("idx")) || 0;
+
+let player = document.getElementById("player");
+let startBtn = document.getElementById("startBtn");
+let nextBtn = document.getElementById("nextBtn");
+
+// Load a song
+function loadAudio(idx){
+    if(idx < playlist.length){
+        player.src = playlist[idx];
+        player.load();
+        player.play();
+        player.style.display = "block";
+    }
+}
+
+// First-tap play (mobile autoplay restriction)
+startBtn.addEventListener("click", function(){
+    if(playlist.length > 0){
+        loadAudio(currentIndex);
+        startBtn.style.display = "none";
+    } else {
+        alert("Playlist is empty!");
+    }
+});
+
+// Auto-next song
+player.addEventListener("ended", function(){
+    currentIndex++;
+    if(currentIndex < playlist.length){
+        loadAudio(currentIndex);
+    } else {
+        alert("Playlist finished!");
+    }
+});
+
+// Manual next button
+nextBtn.addEventListener("click", function(){
+    currentIndex++;
+    if(currentIndex < playlist.length){
+        loadAudio(currentIndex);
+    } else {
+        alert("Playlist finished!");
+    }
+});
+</script>
+</body>
+</html>
